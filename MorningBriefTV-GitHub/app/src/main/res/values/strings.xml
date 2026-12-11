@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Morning Brief</string>
+    <string name="channel_name">TV wake watcher</string>
+    <string name="channel_text">Ready to offer your brief when the TV turns on</string>
+
+    <string name="prompt_title">Good morning</string>
+    <string name="prompt_question">Ready for your brief?</string>
+    <string name="btn_read">Yes, read it to me</string>
+    <string name="btn_show">Just show it</string>
+    <string name="btn_later">Not now</string>
+    <string name="btn_sign_in">Sign in to Claude</string>
+
+    <string name="btn_topics">Change my topics</string>
+    <string name="topics_title">Change your topics</string>
+    <string name="topics_message">Say or type what to change, like \"more business news\", \"drop celebrity news\" or \"add the weather\". Tomorrow\'s brief will use it.</string>
+    <string name="topics_hint">more business news</string>
+    <string name="topics_save">Save</string>
+    <string name="topics_cancel">Cancel</string>
+    <string name="status_topic_saving">Saving your topic change…</string>
+    <string name="status_topic_saved">Saved. Tomorrow\'s brief will use it · Back to close</string>
+    <string name="status_topic_failed">Couldn\'t save that change. Check you\'re signed in, then try again.</string>
+
+    <string name="home_brief_label">Morning brief</string>
+    <string name="home_headline_default">Your brief is ready. Press Yes to hear it.</string>
+    <string name="home_row_apps">Your apps</string>
+    <string name="home_row_tv">TV</string>
+    <string name="btn_read_short">▶ Read it to me</string>
+    <string name="btn_show_short">Show it</string>
+    <string name="btn_topics_short">Topics</string>
+    <string name="home_inputs">Inputs</string>
+    <string name="home_settings">Settings</string>
+    <string name="watcher_description">Shows the Morning Brief home screen when you press Home. Turn it off here to go back to Amazon\'s home screen.</string>
+
+    <string name="speech_intro">Good morning. Here is your brief.</string>
+
+    <string name="status_loading">Loading your brief…</string>
+    <string name="status_preparing">Getting ready to read…</string>
+    <string name="status_reading">Reading · ⏯ pause · Back to close</string>
+    <string name="status_paused">Paused · ⏯ to continue · Back to close</string>
+    <string name="status_done">That\'s your brief · Back to close</string>
+    <string name="status_shown">Back to close</string>
+    <string name="status_sign_in">Use \"Continue with email\" (Google sign-in doesn\'t work inside TV apps). Press Back when you\'re signed in.</string>
+    <string name="status_need_sign_in">Not signed in. Press Back, then choose \"Sign in to Claude\".</string>
+    <string name="status_no_tts">This TV has no text-to-speech voice turned on, so the brief is shown only.</string>
+    <string name="status_voice_failed">The TV\'s voice didn\'t speak (code %1$d). Back to close.</string>
+    <string name="status_no_text">Couldn\'t find text to read on the page. Back to close.</string>
+</resources>

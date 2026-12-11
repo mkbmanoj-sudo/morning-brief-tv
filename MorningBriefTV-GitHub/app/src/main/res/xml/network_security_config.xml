@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Everything stays on https, except CNN's headline feed, which some of its addresses still serve over http. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">rss.cnn.com</domain>
+    </domain-config>
+</network-security-config>
