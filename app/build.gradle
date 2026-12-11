@@ -1,0 +1,33 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.morningbrief.tv'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.morningbrief.tv'
+        minSdk 22
+        targetSdk 34
+        // Cloud builds number themselves; laptop builds are 100.
+        versionCode(((System.getenv('GITHUB_RUN_NUMBER') ?: '0') as int) + 100)
+        versionName('2.' + (System.getenv('GITHUB_RUN_NUMBER') ?: 'local'))
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.11.0'
+}
