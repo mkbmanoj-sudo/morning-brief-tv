@@ -1,0 +1,65 @@
+# Builds the TV app whenever the code changes and publishes it as the "latest" release.
+# The TV's home screen checks releases/latest/download/version.json once an hour.
+name: Build TV app
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["app/**", "MorningBriefTV-GitHub/**", "*.gradle", "gradle.properties", ".github/workflows/**"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Gather the app code
+        run: |
+          # The code may sit at app/src or (as first uploaded) at MorningBriefTV-GitHub/app/src.
+          if [ -f MorningBriefTV-GitHub/app/src/main/AndroidManifest.xml ]; then
+            rm -rf app/src && mkdir -p app && cp -r MorningBriefTV-GitHub/app/src app/src
+          fi
+          test -f app/src/main/AndroidManifest.xml || { echo "::error::App code not found"; exit 1; }
+          find app/src -name "*.png.b64" | while read f; do base64 -d "$f" > "${f%.b64}"; rm "$f"; done
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14.3"
+
+      - name: Use the same signing key as the laptop
+        env:
+          KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+        run: |
+          test -n "$KEYSTORE_B64" || { echo "::error::Missing DEBUG_KEYSTORE_B64 secret"; exit 1; }
+          mkdir -p ~/.android
+          echo "$KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
+
+      - name: Build
+        run: gradle --no-daemon assembleDebug
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTES: ${{ github.event.head_commit.message }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk app.apk
+          CODE=$((GITHUB_RUN_NUMBER + 100))
+          SUM=$(sha256sum app.apk | cut -d' ' -f1)
+          printf '{"code": %s, "name": "2.%s", "sha256": "%s"}\n' "$CODE" "$GITHUB_RUN_NUMBER" "$SUM" > version.json
+          gh release create "build-$GITHUB_RUN_NUMBER" app.apk version.json \
+            --title "Build $GITHUB_RUN_NUMBER" --notes "${NOTES:-Manual build}" --latest
