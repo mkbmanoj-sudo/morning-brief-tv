@@ -35,8 +35,6 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - uses: android-actions/setup-android@v3
-
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.14.3"
@@ -63,3 +61,27 @@ jobs:
           printf '{"code": %s, "name": "2.%s", "sha256": "%s"}\n' "$CODE" "$GITHUB_RUN_NUMBER" "$SUM" > version.json
           gh release create "build-$GITHUB_RUN_NUMBER" app.apk version.json \
             --title "Build $GITHUB_RUN_NUMBER" --notes "${NOTES:-Manual build}" --latest
+
+  # If the build fails, post the error lines as an issue so they can be read without the logs page.
+  report:
+    needs: build
+    if: failure()
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      issues: write
+    steps:
+      - name: Post the failure
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh run view "$GITHUB_RUN_ID" --log-failed > failed.txt 2>&1 || true
+          {
+            echo "Build #$GITHUB_RUN_NUMBER failed. Last lines of the failed step:"
+            echo '```'
+            sed -E 's/^[^\t]*\t[^\t]*\t//' failed.txt | grep -v '^\s*$' | tail -n 120
+            echo '```'
+          } > body.md
+          gh issue create --title "Build #$GITHUB_RUN_NUMBER failed" --body-file body.md --label build-failure \
+            || gh issue create --title "Build #$GITHUB_RUN_NUMBER failed" --body-file body.md
